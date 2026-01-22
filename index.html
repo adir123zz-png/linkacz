@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מקצר קישורים עם תצוגה מקדימה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Heebo', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">מקצר קישורים חכם</h1>
+            <p class="text-lg text-gray-600">צור קישורים מקוצרים עם תצוגה מקדימה לוואטסאפ</p>
+        </header>
+
+        <main class="max-w-2xl mx-auto">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-6 p-4 rounded-lg {% if category == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <form method="POST" action="{{ url_for('create_link') }}" class="space-y-6">
+                    <div>
+                        <label for="url" class="block text-sm font-medium text-gray-700 mb-2">
+                            כתובת URL מקורית *
+                        </label>
+                        <input 
+                            type="url" 
+                            id="url" 
+                            name="url" 
+                            required
+                            placeholder="https://example.com/very/long/url"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="custom_domain" class="block text-sm font-medium text-gray-700 mb-2">
+                            דומיין מותאם אישית (רשות)
+                        </label>
+                        <input 
+                            type="url" 
+                            id="custom_domain" 
+                            name="custom_domain"
+                            placeholder="https://my-domain.com"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        >
+                        <div class="mt-2 text-sm text-gray-500 space-y-1">
+                            <p>השאר ריק לשימוש בדומיין הנוכחי</p>
+                            <p class="text-amber-600">⚠️ לדומיינים חיצוניים נדרשת הגדרת DNS</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="custom_path" class="block text-sm font-medium text-gray-700 mb-2">
+                            נתיב מותאם אישית (רשות)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="custom_path" 
+                            name="custom_path"
+                            placeholder="my-link"
+                            pattern="[a-zA-Z0-9-_\/]+"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        >
+                        <p class="mt-2 text-sm text-gray-500">לדוגמה: my-link, category/product, 2024/news</p>
+                    </div>
+
+                    <div>
+                        <label for="title" class="block text-sm font-medium text-gray-700 mb-2">
+                            כותרת (לתצוגה בוואטסאפ)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            name="title"
+                            placeholder="כותרת מושכת"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                            תיאור (לתצוגה בוואטסאפ)
+                        </label>
+                        <textarea 
+                            id="description" 
+                            name="description"
+                            rows="3"
+                            placeholder="תיאור קצר שיופיע בתצוגה המקדימה"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+                        ></textarea>
+                    </div>
+
+                    <div>
+                        <label for="image_url" class="block text-sm font-medium text-gray-700 mb-2">
+                            כתובת תמונה (לתצוגה בוואטסאפ)
+                        </label>
+                        <input 
+                            type="url" 
+                            id="image_url" 
+                            name="image_url"
+                            placeholder="https://example.com/image.jpg"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        >
+                        <p class="mt-2 text-sm text-gray-500">השאר ריק לתמונת ברירת מחדל</p>
+                    </div>
+
+                    <button 
+                        type="submit"
+                        class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors duration-200 transform hover:scale-[1.02]"
+                    >
+                        צור קישור מקוצר
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-8 border-t border-gray-200">
+                    <a 
+                        href="{{ url_for('manage_links') }}"
+                        class="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+                    >
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        ניהול קישורים
+                    </a>
+                </div>
+
+                <div class="mt-6 bg-blue-50 rounded-xl p-4">
+                    <h4 class="font-semibold text-blue-800 mb-2">איך זה עובד?</h4>
+                    <div class="text-sm text-blue-700 space-y-1">
+                        <p>• <strong>שליטה מלאה:</strong> בחר דומיין ונתיב משלך</p>
+                        <p>• <strong>דוגמה:</strong> `https://my-site.com/my-link`</p>
+                        <p>• <strong>תצוגה מקדימה:</strong> הוסף `/p/` לפני הנתיב לוואטסאפ</p>
+                        <p>• <strong>העברה ישירה:</strong> קישור רגיל מוביל ישירות ליעד</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <div class="bg-white/80 backdrop-blur rounded-xl p-6 max-w-md mx-auto">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">איך זה עובד?</h3>
+                    <div class="space-y-2 text-right text-gray-600">
+                        <p>1. הזן כתובת URL ארוכה</p>
+                        <p>2. הוסף כותרת, תיאור ותמונה לתצוגה מקדימה</p>
+                        <p>3. קבל קישור קצר עם תצוגה מושלמת בוואטסאפ</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
